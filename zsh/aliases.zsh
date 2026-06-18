@@ -1,0 +1,10 @@
+alias gs='git status'
+alias ga='git add .'
+alias gp='git push'
+alias gb='git branch'
+alias gl='git log --oneline --graph --decorate -20'
+
+alias gauto='git-auto'
+alias gdeploy='git-deploy'
+alias gprofile='git-profile'
+alias pinit='project-init'

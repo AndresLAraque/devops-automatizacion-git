@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+
+git status
+
+echo ""
+
+read -rp "Mensaje commit: " MSG
+
+if [ -z "$MSG" ]; then
+    echo "Commit cancelado"
+    exit 1
+fi
+
+git add .
+git commit -m "$MSG"
+
+BRANCH=$(git branch --show-current)
+REMOTE="${GIT_REMOTE:-origin}"
+
+git push "$REMOTE" "$BRANCH"
+
+echo ""
+echo "Proceso completado"

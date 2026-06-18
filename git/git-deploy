@@ -1,0 +1,47 @@
+#!/bin/bash
+set -euo pipefail
+
+_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_DEV_TOOLS_HOME="${DEV_TOOLS_HOME:-$HOME/dev-tools}"
+
+if [ -f "$_BIN_DIR/lib/common.sh" ]; then
+    # shellcheck source=lib/common.sh
+    source "$_BIN_DIR/lib/common.sh"
+    # shellcheck source=lib/deploy.sh
+    source "$_BIN_DIR/lib/deploy.sh"
+elif [ -f "$_DEV_TOOLS_HOME/git/lib/common.sh" ]; then
+    # shellcheck source=git/lib/common.sh
+    source "$_DEV_TOOLS_HOME/git/lib/common.sh"
+    # shellcheck source=git/lib/deploy.sh
+    source "$_DEV_TOOLS_HOME/git/lib/deploy.sh"
+else
+    echo "Error: librería dev-tools no encontrada" >&2
+    exit 1
+fi
+
+load_projectrc
+require_git_repo
+apply_git_profile
+
+git add .
+
+MSG=${1:-"update $(date '+%Y-%m-%d %H:%M')"}
+
+git commit -m "$MSG"
+
+BRANCH=$(get_git_branch)
+REMOTE="${GIT_REMOTE:-origin}"
+
+git push "$REMOTE" "$BRANCH"
+
+if [ "${DEPLOY_ENABLED:-false}" = "true" ]; then
+    echo ""
+    echo "Iniciando despliegue (${DEPLOY_TYPE:-none})..."
+    run_deploy
+fi
+
+echo ""
+echo "Deploy completado"
+echo "Proyecto: ${PROJECT_NAME:-sin nombre}"
+echo "Branch  : $BRANCH"
+echo "Estado  : OK"

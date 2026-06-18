@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+
+DEV_TOOLS_HOME="${DEV_TOOLS_HOME:-$HOME/dev-tools}"
+TEMPLATE="$DEV_TOOLS_HOME/templates/.projectrc"
+
+if [ -f ".projectrc" ]; then
+    echo "Error: .projectrc ya existe en $(pwd)" >&2
+    exit 1
+fi
+
+if [ ! -f "$TEMPLATE" ]; then
+    echo "Error: template no encontrado en $TEMPLATE" >&2
+    exit 1
+fi
+
+read -rp "Nombre proyecto: " PROJECT_NAME
+read -rp "Descripción: " PROJECT_DESCRIPTION
+read -rp "Perfil (ailink/personal): " GIT_PROFILE
+
+case "$GIT_PROFILE" in
+    ailink|personal) ;;
+    *)
+        echo "Error: perfil inválido '$GIT_PROFILE' (usa ailink o personal)" >&2
+        exit 1
+        ;;
+esac
+
+cp "$TEMPLATE" .projectrc
+
+sed -i \
+    -e "s|^PROJECT_NAME=.*|PROJECT_NAME=\"$PROJECT_NAME\"|" \
+    -e "s|^PROJECT_DESCRIPTION=.*|PROJECT_DESCRIPTION=\"$PROJECT_DESCRIPTION\"|" \
+    -e "s|^GIT_PROFILE=.*|GIT_PROFILE=\"$GIT_PROFILE\"|" \
+    .projectrc
+
+echo ""
+echo "Proyecto configurado"
+echo "Archivo generado: .projectrc"
